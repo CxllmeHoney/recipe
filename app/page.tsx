@@ -1,65 +1,86 @@
-import Image from "next/image";
+"use client"; 
+import React, { useState } from 'react';
+import RecipeCard from '@/components/RecipeCard';
+import { recipes } from '@/data/recipes';
 
 export default function Home() {
+  const [selectedRecipe, setSelectedRecipe] = useState<any>(null);
+
+  const closeModal = () => {
+    setSelectedRecipe(null);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main 
+      className="min-h-screen py-12 px-6 md:px-12 lg:px-24 bg-cover bg-center bg-no-repeat bg-fixed"
+      style={{ 
+        backgroundImage: "url('https://www.transparenttextures.com/patterns/food.png')",
+        backgroundColor: "#FDFBF7",
+        backgroundBlendMode: "multiply" 
+      }}
+    >
+      <div className="mb-8 relative z-10">
+        <h2 className="text-3xl md:text-4xl font-light text-red-800 tracking-wider">
+          RECOMMENDED
+        </h2>
+        <h1 className="text-4xl md:text-5xl italic text-red-800/80 font-serif mt-[-5px]">
+          Recipes
+        </h1>
+      </div>
+      <div className="relative z-10">
+        <div className="flex gap-6 overflow-x-auto pb-8 pt-4 hide-scroll-bar snap-x snap-mandatory">
+          {recipes.map((recipe, index) => (
+            <div key={index} className="snap-start">
+              <RecipeCard 
+                title={recipe.title}
+                time={recipe.time}
+                servings={recipe.servings}
+                imageUrl={recipe.imageUrl}
+                onClick={() => setSelectedRecipe(recipe)} 
+              />
+            </div>
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      {selectedRecipe && (
+        <div 
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm transition-opacity"
+          onClick={closeModal} 
+        >
+          <div 
+            className="relative w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl animate-in fade-in zoom-in duration-200"
+            onClick={(e) => e.stopPropagation()}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            <button 
+              onClick={closeModal}
+              className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-black hover:bg-white shadow-md"
+            >
+              ✕
+            </button>
+            <img 
+              src={selectedRecipe.imageUrl} 
+              alt={selectedRecipe.title} 
+              className="h-64 w-full object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            <div className="p-6">
+              <h2 className="text-2xl font-bold uppercase text-red-800">{selectedRecipe.title}</h2>
+              <div className="mb-4 text-sm font-medium text-gray-500">
+                ⏱ {selectedRecipe.time} • 🍽 {selectedRecipe.servings}
+              </div>
+              
+              <p className="mb-6 text-gray-700">{selectedRecipe.description}</p>
+
+              <h3 className="mb-2 text-lg font-bold text-gray-800">Ingredients</h3>
+              <ul className="list-inside list-disc text-gray-600">
+                {selectedRecipe.ingredients.map((item: string, i: number) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
-      </main>
-    </div>
+      )}
+    </main>
   );
 }
